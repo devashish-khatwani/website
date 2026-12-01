@@ -16,7 +16,7 @@ In Glaux, employees work in the Glaux desktop app. Security and platform teams w
 
 ![The Guardrails overview in Glaux Control Tower, showing a run map of checkpoints. Example data.](/blog/images/guardrails/hero.png)
 
-*Figure 1. The Overview run map in Control Tower.*
+_Figure 1. The Overview run map in Control Tower._
 
 ## Follow one request through the checkpoints
 
