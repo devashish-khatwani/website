@@ -5,10 +5,10 @@ date: 2026-11-20
 author: "The Glaux Team"
 tags: ["AI governance", "cloud agents", "Control Tower", "AI security"]
 heroImage: "/blog/images/cloud-agents/hero.png"
-heroImageAlt: "The Cloud Agents pane in Glaux Control Tower, showing a workspace inventory of agent instances with owners, runtime status, activity, uptime, and last seen. Example data."
+heroImageAlt: "Illustration of a laptop receiving a finished document from a cloud where three agents work on parallel lanes."
 ---
 
-![The Cloud Agents pane in Glaux Control Tower, showing a workspace inventory of agent instances with owners, runtime status, activity, uptime, and last seen. Example data.](/blog/images/cloud-agents/hero.png)
+![The Cloud Agents pane in Glaux Control Tower, showing a workspace inventory of agent instances with owners, runtime status, activity, uptime, and last seen. Example data.](/blog/images/cloud-agents/inventory.png)
 
 Picture a familiar handoff. Sam, an engineer at Acme, starts an AI agent in the cloud so it can keep working after he shuts his laptop. That's the point. The work doesn't have to live and die with one machine.
 

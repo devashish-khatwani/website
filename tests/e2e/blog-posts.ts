@@ -46,6 +46,8 @@ export const blogPosts = [
     imageCount: 2,
     tags: ["AI governance", "cloud agents", "Control Tower", "AI security"],
     heroAlt:
+      "Illustration of a laptop receiving a finished document from a cloud where three agents work on parallel lanes.",
+    bodyAlt:
       "The Cloud Agents pane in Glaux Control Tower, showing a workspace inventory of agent instances with owners, runtime status, activity, uptime, and last seen. Example data.",
   },
   {
