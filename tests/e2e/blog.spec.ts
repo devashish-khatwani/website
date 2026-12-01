@@ -106,7 +106,10 @@ for (const post of blogPosts) {
 
     const images = article.getByRole("img");
     await expect(images).toHaveCount(post.imageCount);
-    await expect(images.first()).toHaveAttribute("alt", post.heroAlt);
+    await expect(images.first()).toHaveAttribute(
+      "alt",
+      "bodyAlt" in post ? post.bodyAlt : post.heroAlt,
+    );
     for (const image of await images.all()) {
       await expect(image).toHaveAttribute("alt", /\S/u);
       await expect(image).toHaveAttribute(

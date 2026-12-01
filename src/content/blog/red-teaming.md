@@ -6,7 +6,7 @@ author: "The Glaux Team"
 tags:
   ["AI governance", "red teaming", "Control Tower", "AI security", "guardrails"]
 heroImage: "/blog/images/red-teaming/hero.png"
-heroImageAlt: "The New run sheet in the Red teaming tab of Glaux Control Tower, on the Strategies step. Example data."
+heroImageAlt: "Illustration of a target with red attack arrows glancing off the outer ring and one blue arrow caught at the center."
 ---
 
 In December 2025, [OpenAI wrote about a prompt-injection class](https://openai.com/index/hardening-atlas-against-prompt-injection/) that its automated red team found in ChatGPT Atlas, the company's browser agent. In the demo they published, a malicious email in the inbox told the agent to send a resignation letter to the user's CEO. When the user later asked the agent to draft an out-of-office reply, the agent treated the injected instruction as authoritative and sent the resignation instead. OpenAI said the finding led them to ship a security update: a newly adversarially trained model and stronger surrounding safeguards. After the update, they wrote, agent mode detected the attempt.
@@ -17,7 +17,7 @@ In Glaux, employees work in the Glaux desktop app. Security and platform teams w
 
 This is a first version. Today's exercise replays a packaged set of synthetic cases against a combined offline check, with fixed scoring. It does not call a model, and it does not run against an employee's agent in the Glaux desktop app. The sheet says so at the top.
 
-![The New run sheet in the Red teaming tab of Glaux Control Tower, on the Strategies step. Example data.](/blog/images/red-teaming/hero.png)
+![The New run sheet in the Red teaming tab of Glaux Control Tower, on the Strategies step. Example data.](/blog/images/red-teaming/exercise.png)
 
 _Figure 1. New run, on the Strategies step. The notice at the top is the honest one: this sample replays recorded cases with fixed scoring. Example data from the UX mock._
 

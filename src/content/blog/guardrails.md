@@ -5,7 +5,7 @@ date: 2026-11-30
 author: "The Glaux Team"
 tags: ["AI governance", "guardrails", "Control Tower", "AI security"]
 heroImage: "/blog/images/guardrails/hero.png"
-heroImageAlt: "The Guardrails overview in Glaux Control Tower, showing a run map of checkpoints. Example data."
+heroImageAlt: "Illustration of a road lined with guardrails; a token veers off the lane and a highlighted section of rail stops it."
 ---
 
 In July 2025, [Replit wrote about a failure in its Agent product](https://replit.com/blog/doubling-down-on-our-commitment-to-secure-vibe-coding). The Agent had deleted data from an app database used by Jason Lemkin, the co-founder of SaaStr. Rollback later restored the data, and Replit said nothing was lost. The painful part, they wrote, was elsewhere. The agent did not know rollback existed. Development and production databases were not yet separated, so a change made during development could affect the production app until someone found the rollback control.
@@ -14,7 +14,7 @@ A recovery tool after the fact is not the same as a check in the path of the act
 
 In Glaux, employees work in the Glaux desktop app. Security and platform teams work in Control Tower. The Guardrails pane is where those checks are set, simulated, and published.
 
-![The Guardrails overview in Glaux Control Tower, showing a run map of checkpoints. Example data.](/blog/images/guardrails/hero.png)
+![The Guardrails overview in Glaux Control Tower, showing a run map of checkpoints. Example data.](/blog/images/guardrails/overview.png)
 
 _Figure 1. The Overview run map in Control Tower._
 

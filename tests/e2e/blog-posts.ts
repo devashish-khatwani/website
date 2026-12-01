@@ -16,6 +16,8 @@ export const blogPosts = [
       "guardrails",
     ],
     heroAlt:
+      "Illustration of a target with red attack arrows glancing off the outer ring and one blue arrow caught at the center.",
+    bodyAlt:
       "The New run sheet in the Red teaming tab of Glaux Control Tower, on the Strategies step. Example data.",
   },
   {
@@ -29,6 +31,8 @@ export const blogPosts = [
     imageCount: 1,
     tags: ["AI governance", "guardrails", "Control Tower", "AI security"],
     heroAlt:
+      "Illustration of a road lined with guardrails; a token veers off the lane and a highlighted section of rail stops it.",
+    bodyAlt:
       "The Guardrails overview in Glaux Control Tower, showing a run map of checkpoints. Example data.",
   },
   {
