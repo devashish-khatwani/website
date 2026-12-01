@@ -1,5 +1,24 @@
 export const blogPosts = [
   {
+    slug: "red-teaming",
+    title: "Exercise the checks before a live run does it for you",
+    description:
+      "OpenAI found a prompt-injection class by attacking its own browser agent first. The Red teaming tab in Control Tower is where you run that kind of exercise, next to the published rules.",
+    date: "2026-11-30",
+    displayDate: "November 30, 2026",
+    imageExtension: "png",
+    imageCount: 1,
+    tags: [
+      "AI governance",
+      "red teaming",
+      "Control Tower",
+      "AI security",
+      "guardrails",
+    ],
+    heroAlt:
+      "The New run sheet in the Red teaming tab of Glaux Control Tower, on the Strategies step. Example data.",
+  },
+  {
     slug: "guardrails",
     title: "The check has to sit in the path of the run",
     description:
