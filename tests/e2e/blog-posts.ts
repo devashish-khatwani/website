@@ -1,5 +1,18 @@
 export const blogPosts = [
   {
+    slug: "guardrails",
+    title: "The check has to sit in the path of the run",
+    description:
+      "A written policy doesn't stop an agent mid-run. The Guardrails pane in Control Tower is where security and platform teams set checks at each step, preview them, and publish them.",
+    date: "2026-11-30",
+    displayDate: "November 30, 2026",
+    imageExtension: "png",
+    imageCount: 1,
+    tags: ["AI governance", "guardrails", "Control Tower", "AI security"],
+    heroAlt:
+      "The Guardrails overview in Glaux Control Tower, showing a run map of checkpoints. Example data.",
+  },
+  {
     slug: "cloud-agents",
     title: "See the cloud agents your team is running",
     description:
