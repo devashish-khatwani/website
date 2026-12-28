@@ -81,6 +81,7 @@ const desktopNames = [
 ];
 const adminNames = [
   "People and Access",
+  "Guardrails",
   "AI Gateway",
   "Skills",
   "Connected Tools",
@@ -565,6 +566,135 @@ test("mobile pills and panels reflow at 320, 390, 768, 1024 and 1440 pixels", as
   await expect(drawer).toBeHidden();
   await expect(opener).toBeFocused();
 });
+
+const guardrailsShieldPath =
+  "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z";
+
+for (const route of ["/", "/product/"]) {
+  for (const width of [390, 1440]) {
+    test(`${route} Guardrails pane is interactive at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({
+        width,
+        height: width === 390 ? 844 : 900,
+      });
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto(`${route}#feature-guardrails`);
+      const frame = page.locator('[data-mock="admin"]');
+      const pane = page.locator('[data-pane="guardrails"]');
+      await expect(pane).toBeVisible();
+      await expect(page.locator("#admin-view")).toBeFocused();
+      await expect(page.locator("#admin-view")).toHaveAttribute(
+        "aria-label",
+        "Guardrails, with example data",
+      );
+      const sidebar = frame
+        .getByRole("navigation")
+        .getByRole("button", { name: "Guardrails", exact: true });
+      await expect(sidebar).toHaveAttribute("aria-pressed", "true");
+      expect(await sidebar.locator("svg").innerHTML()).toContain(
+        guardrailsShieldPath,
+      );
+      await expect(
+        page.getByText("Check the work before it goes further.", {
+          exact: true,
+        }),
+      ).toBeVisible();
+      if (width > 900) {
+        await expect(frame.locator("[data-coming-soon] > span")).toHaveCount(3);
+        await expect(frame.locator("[data-coming-soon] > span")).toHaveText([
+          /Knowledge Hub/u,
+          /Model Studio/u,
+          /Eval Engine/u,
+        ]);
+      } else {
+        await expect(page.locator(".mock-mobile-soon")).toHaveText(
+          "Coming soon: Knowledge Hub, Model Studio, Eval Engine",
+        );
+      }
+      const modelCall = pane.locator("#guardrails-checkpoint-model-call");
+      const modelReply = pane.locator("#guardrails-checkpoint-model-reply");
+      const toolCall = pane.locator("#guardrails-checkpoint-tool-call");
+      await expect(
+        modelCall.getByText("Block credentials", { exact: true }),
+      ).toBeVisible();
+      await expect(
+        modelCall.getByText("Required", { exact: true }),
+      ).toBeVisible();
+      await expect(
+        modelCall.getByText("Protect payment card numbers", { exact: true }),
+      ).toBeVisible();
+      await pane.getByRole("button", { name: /^Model reply/u }).click();
+      await expect(
+        modelReply.getByText("Protect payment card numbers", { exact: true }),
+      ).toBeVisible();
+      await expect(modelCall).toBeHidden();
+      await pane.getByRole("button", { name: /^Tool call/u }).click();
+      await expect(
+        toolCall.getByText(
+          "No published guardrails at Tool call in this example.",
+          { exact: true },
+        ),
+      ).toBeVisible();
+      await pane.getByRole("button", { name: /^Model call/u }).click();
+      await expect(modelCall).toBeVisible();
+      await expect(
+        modelCall.getByText("Block credentials", { exact: true }),
+      ).toBeVisible();
+      await expect(
+        modelCall.getByText("Protect payment card numbers", { exact: true }),
+      ).toBeVisible();
+      const hashBeforeTabs = new URL(page.url()).hash;
+      await pane.getByRole("button", { name: "Simulate", exact: true }).focus();
+      await page.keyboard.press("Enter");
+      const simulate = pane.locator("#guardrails-simulate");
+      await expect(
+        simulate.getByText("Refund the card 4242 4242 4242 4242.", {
+          exact: true,
+        }),
+      ).toBeVisible();
+      await expect(
+        simulate.getByText("Check order REF-248.", { exact: true }),
+      ).toBeVisible();
+      await expect(
+        simulate.getByText("The test card ends in 4242.", { exact: true }),
+      ).toBeVisible();
+      await expect(
+        simulate.getByText("3 of 3 examples as expected", { exact: true }),
+      ).toBeVisible();
+      await expectNoHorizontalOverflow(page);
+      await pane
+        .getByRole("button", { name: "Version history", exact: true })
+        .click();
+      const versions = pane.locator("#guardrails-versions");
+      await expect(
+        versions.getByText("Draft", { exact: true }).first(),
+      ).toBeVisible();
+      await expect(versions.getByText("v3", { exact: true })).toBeVisible();
+      await expect(
+        versions.getByText(
+          "To go back, create a draft from an earlier revision, preview it, and publish again. Live rules do not change until you publish.",
+          { exact: true },
+        ),
+      ).toBeVisible();
+      await expectNoHorizontalOverflow(page);
+      expect(new URL(page.url()).hash).toBe(hashBeforeTabs);
+      await pane.getByRole("button", { name: "Overview", exact: true }).click();
+      await expectNoHorizontalOverflow(page);
+      await frame
+        .getByRole("button", { name: "AI Gateway", exact: true })
+        .click();
+      await expect(frame.locator("[data-pane]:visible")).toHaveCount(1);
+      await expect(page.locator('[data-pane="ai-gateway"]')).toBeVisible();
+      await frame
+        .getByRole("button", { name: "Guardrails", exact: true })
+        .click();
+      await expect(frame.locator("[data-pane]:visible")).toHaveCount(1);
+      await expect(pane).toBeVisible();
+    });
+  }
+}
 
 test("the short task sequence finishes once without playback controls or view rotation", async ({
   page,

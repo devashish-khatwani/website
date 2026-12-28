@@ -46,6 +46,20 @@ test("server renders complete default examples and uses shared product copy", as
   );
 });
 
+test("server renders the Guardrails pane as an active Control Tower view", async () => {
+  const container = await AstroContainer.create();
+  const html = await container.renderToString(ProductSection);
+  expect(html).toContain('data-pane="guardrails"');
+  expect(html).toContain('id="mock-pane-guardrails"');
+  expect(html).toContain('data-view="guardrails"');
+  expect(html).toContain('data-caption="guardrails"');
+  expect(html).toContain("Block credentials");
+  expect(html).toContain("Protect payment card numbers");
+  expect(html).toContain("Refund the card [REDACTED].");
+  expect(html).toContain("Published v3");
+  expect(html).not.toContain("Policy checks on every run.");
+});
+
 test("example costs, grants and distinct manual and scheduled runs agree", () => {
   expect(
     models.reduce((total, model) => total + Math.round(model.spend * 100), 0),

@@ -324,19 +324,43 @@ async function expectProductMenu(menu: Locator) {
     menu.locator(".product-menu__live").getByText("Preview", { exact: true }),
   ).toHaveCount(0);
   const soon = menu.getByRole("region", { name: "Coming soon", exact: true });
-  await expect(soon.getByRole("listitem")).toHaveCount(4);
+  await expect(soon.getByRole("listitem")).toHaveCount(3);
   await expect(
     soon.locator(
       "li a, li button, li input, li select, li textarea, li [tabindex]",
     ),
   ).toHaveCount(0);
+  await expect(soon.getByRole("listitem").locator("strong")).toHaveText([
+    "Knowledge Hub",
+    "Model Studio",
+    "Eval Engine",
+  ]);
+  const comingSoonIcons: Record<string, string> = {
+    "Knowledge Hub": "M12 5v16",
+    "Model Studio": "M12 13h4",
+    "Eval Engine": "M14 2v6a2 2 0 0 0 .245.96",
+  };
+  const shieldPath =
+    "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z";
   for (const item of productSection.comingSoon.items) {
     const row = soon.getByRole("listitem").filter({ hasText: item.name });
     await expect(row.locator("strong")).toHaveText(item.name);
     await expect(row.locator("svg")).toHaveCount(1);
     await expect(row.locator("p")).toHaveText(item.teaser);
     await expect(row.getByText("Soon", { exact: true })).toBeVisible();
+    const iconMarkup = await row.locator("svg").innerHTML();
+    expect(iconMarkup).toContain(comingSoonIcons[item.name]);
+    expect(iconMarkup).not.toContain(shieldPath);
   }
+  const control = menu.locator('section[aria-label="Control"]');
+  const guardrails = control.getByRole("link", {
+    name: "Guardrails Block credentials and redact sensitive data during a run.",
+    exact: true,
+  });
+  await expect(guardrails).toHaveAttribute("href", "/#feature-guardrails");
+  await expect(guardrails.locator(".product-menu__tag")).toHaveCount(0);
+  await expect(guardrails.locator("svg")).toHaveCount(1);
+  expect(await guardrails.locator("svg").innerHTML()).toContain(shieldPath);
   await expect(
     menu.getByRole("link", { name: "Get a demo", exact: true }),
   ).toHaveAttribute("href", "/contact/");
@@ -535,6 +559,31 @@ test("mobile home page exposes navigation without horizontal overflow", async ({
   const audit = page.locator("#admin-view");
   await audit.focus();
   await expectVisibleFocusOutline(audit);
+  await expectNoHorizontalOverflow(page);
+});
+
+test("mobile home page opens Guardrails from the product menu", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByLabel("Open navigation").click();
+  const mobileNav = page.getByRole("navigation", { name: "Mobile primary" });
+  const product = mobileNav.locator(".mobile-product");
+  await product.locator("summary").click();
+  await product
+    .getByRole("link", {
+      name: "Guardrails Block credentials and redact sensitive data during a run.",
+      exact: true,
+    })
+    .click();
+  await expect(page).toHaveURL(/\/#feature-guardrails$/u);
+  await expect(page.locator('[data-pane="guardrails"]')).toBeVisible();
+  await expect(page.locator("#admin-view")).toHaveAttribute(
+    "aria-label",
+    "Guardrails, with example data",
+  );
   await expectNoHorizontalOverflow(page);
 });
 

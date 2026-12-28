@@ -1,0 +1,404 @@
+---
+import { adminViews, people, workspace } from "../../lib/content/product-mocks";
+import MockIcon from "./MockIcon.astro";
+
+const view = adminViews.find((item) => item.id === "guardrails");
+if (!view) throw new Error("Missing Guardrails pane");
+
+const checkpoints = [
+  {
+    id: "model-call",
+    name: "Model call",
+    icon: "ai-gateway",
+    count: "2 guardrails",
+    selected: true,
+  },
+  {
+    id: "tool-call",
+    name: "Tool call",
+    icon: "connected-tools",
+    count: "0 guardrails",
+    selected: false,
+  },
+  {
+    id: "tool-results",
+    name: "Tool results",
+    icon: "desktop-app-artifacts",
+    count: "0 guardrails",
+    selected: false,
+  },
+  {
+    id: "model-reply",
+    name: "Model reply",
+    icon: "desktop-app-traces",
+    count: "1 guardrail",
+    selected: false,
+  },
+] as const;
+
+const acrossTheRun = ["Run limits", "Network access", "Skill and tool scans"];
+
+const authoringSteps = [
+  "Choose guardrail",
+  "Where it applies",
+  "Configure check",
+  "Simulate",
+  "Publish",
+];
+
+const simulations = [
+  {
+    example: "Full test card",
+    checkpoint: "Model call",
+    input: "Refund the card 4242 4242 4242 4242.",
+    result: "Redacted",
+    tone: "",
+    output: "Refund the card [REDACTED].",
+  },
+  {
+    example: "Ordinary order reference",
+    checkpoint: "Model call",
+    input: "Check order REF-248.",
+    result: "Allowed",
+    tone: "mock-pill--green",
+    output: "",
+  },
+  {
+    example: "Last four digits only",
+    checkpoint: "Model reply",
+    input: "The test card ends in 4242.",
+    result: "Allowed",
+    tone: "mock-pill--green",
+    output: "",
+  },
+];
+
+const versions = [
+  {
+    revision: "Draft",
+    change: "Add Protect email addresses",
+    badge: "Draft",
+    tone: "",
+    meta: "Not published",
+  },
+  {
+    revision: "v3",
+    change: "Add Protect payment card numbers",
+    badge: "Published",
+    tone: "mock-pill--green",
+    meta: people[0].name,
+  },
+  {
+    revision: "v2",
+    change: "Block credentials",
+    badge: "Earlier revision",
+    tone: "",
+    meta: people[0].name,
+  },
+];
+---
+
+<article
+  data-pane="guardrails"
+  id="mock-pane-guardrails"
+  class="mock-dashboard-pane guardrails"
+  hidden
+>
+  <header class="mock-view-header">
+    <div class="mock-heading-copy">
+      <p class="mock-context">{workspace.organization} workspace</p>
+      <h3>{view.name}</h3>
+      <p class="mock-description">{view.description}</p>
+    </div>
+    <span class="mock-pill mock-pill--green">Published v3</span>
+  </header>
+  <div data-tabs="guardrails">
+    <div class="dash-tabs" aria-label="Guardrails views">
+      <button
+        type="button"
+        data-tab="overview"
+        aria-pressed="true"
+        aria-controls="guardrails-overview"
+      >
+        Overview
+      </button>
+      <button
+        type="button"
+        data-tab="simulate"
+        aria-pressed="false"
+        aria-controls="guardrails-simulate"
+      >
+        Simulate
+      </button>
+      <button
+        type="button"
+        data-tab="versions"
+        aria-pressed="false"
+        aria-controls="guardrails-versions"
+      >
+        Version history
+      </button>
+    </div>
+    <div id="guardrails-overview" data-tab-panel="overview">
+      <div class="mock-tool-access-note">
+        <MockIcon name="lock" />
+        <p>
+          <strong>Set by Acme organization</strong>
+          <span
+            >Workspaces can tighten these rules. They can't loosen them.</span
+          >
+        </p>
+      </div>
+      <div data-tabs="guardrails-checkpoints">
+        <section class="dash-card">
+          <div class="dash-card-heading">
+            <div>
+              <h4>Run map</h4>
+              <p>Choose a checkpoint to see its published guardrails.</p>
+            </div>
+            <span class="mock-muted">2 published guardrails</span>
+          </div>
+          <ol class="guardrails-checkpoints">
+            {
+              checkpoints.map((checkpoint) => (
+                <li>
+                  <button
+                    type="button"
+                    data-tab={checkpoint.id}
+                    aria-pressed={checkpoint.selected ? "true" : "false"}
+                    aria-controls={`guardrails-checkpoint-${checkpoint.id}`}
+                  >
+                    <span class="mock-icon-tile">
+                      <MockIcon name={checkpoint.icon} />
+                    </span>
+                    <strong>{checkpoint.name}</strong>
+                    <small>{checkpoint.count}</small>
+                  </button>
+                </li>
+              ))
+            }
+          </ol>
+          <div class="guardrails-across">
+            <span>Across the run</span>
+            {
+              acrossTheRun.map((label) => (
+                <span class="mock-pill">{label}</span>
+              ))
+            }
+          </div>
+        </section>
+        <div class="guardrails-grid">
+          <div class="guardrails-checkpoint-panels">
+            <section
+              id="guardrails-checkpoint-model-call"
+              class="dash-card"
+              data-tab-panel="model-call"
+            >
+              <div class="dash-card-heading">
+                <div>
+                  <h4>Published guardrails</h4>
+                  <p>Published v3 · Model call</p>
+                </div>
+              </div>
+              <ul class="guardrails-rules">
+                <li>
+                  <span class="mock-icon-tile">
+                    <MockIcon name="guardrails" />
+                  </span>
+                  <div>
+                    <strong>Block credentials</strong>
+                    <p>
+                      Never send credentials, API keys, or passwords to a model.
+                    </p>
+                  </div>
+                  <div class="guardrails-badges">
+                    <span class="mock-pill">
+                      <MockIcon name="lock" />
+                      Required
+                    </span>
+                    <span class="mock-pill mock-pill--red">Block</span>
+                    <span class="mock-pill mock-pill--green">Enforce</span>
+                  </div>
+                </li>
+                <li>
+                  <span class="mock-icon-tile">
+                    <MockIcon name="desktop-app-artifacts" />
+                  </span>
+                  <div>
+                    <strong>Protect payment card numbers</strong>
+                    <p>
+                      Remove card numbers from messages while preserving the
+                      rest of the text.
+                    </p>
+                    <p>From library · Model call, Model reply</p>
+                  </div>
+                  <div class="guardrails-badges">
+                    <span class="mock-pill">Redact</span>
+                    <span class="mock-pill mock-pill--green">Enforce</span>
+                  </div>
+                </li>
+              </ul>
+            </section>
+            <section
+              id="guardrails-checkpoint-tool-call"
+              class="dash-card"
+              data-tab-panel="tool-call"
+              hidden
+            >
+              <p>No published guardrails at Tool call in this example.</p>
+            </section>
+            <section
+              id="guardrails-checkpoint-tool-results"
+              class="dash-card"
+              data-tab-panel="tool-results"
+              hidden
+            >
+              <p>No published guardrails at Tool results in this example.</p>
+            </section>
+            <section
+              id="guardrails-checkpoint-model-reply"
+              class="dash-card"
+              data-tab-panel="model-reply"
+              hidden
+            >
+              <div class="dash-card-heading">
+                <div>
+                  <h4>Published guardrails</h4>
+                  <p>Published v3 · Model reply</p>
+                </div>
+              </div>
+              <ul class="guardrails-rules">
+                <li>
+                  <span class="mock-icon-tile">
+                    <MockIcon name="desktop-app-artifacts" />
+                  </span>
+                  <div>
+                    <strong>Protect payment card numbers</strong>
+                    <p>
+                      Remove card numbers from messages while preserving the
+                      rest of the text.
+                    </p>
+                    <p>From library · Model call, Model reply</p>
+                  </div>
+                  <div class="guardrails-badges">
+                    <span class="mock-pill">Redact</span>
+                    <span class="mock-pill mock-pill--green">Enforce</span>
+                  </div>
+                </li>
+              </ul>
+            </section>
+          </div>
+          <section class="dash-card guardrails-preview">
+            <div class="dash-card-heading">
+              <h4>Rule preview</h4>
+              <span class="mock-pill">Redact and continue</span>
+            </div>
+            <p>Protect payment card numbers · Model call</p>
+            <div class="guardrails-sample">
+              <span>Before</span>
+              <p>Refund the card 4242 4242 4242 4242.</p>
+            </div>
+            <div class="guardrails-sample">
+              <span>After</span>
+              <p>
+                Refund the card <mark>[REDACTED]</mark>.
+              </p>
+            </div>
+            <div class="guardrails-credential">
+              <div>
+                <strong>Credential check</strong>
+                <p>Example request containing an API key</p>
+                <p>The key never reaches a model.</p>
+              </div>
+              <span class="mock-pill mock-pill--red">Blocked</span>
+            </div>
+          </section>
+        </div>
+      </div>
+      <div class="mock-tool-access-note guardrails-draft">
+        <span class="mock-pill">Draft</span>
+        <p>
+          <strong>Protect email addresses</strong>
+          <span
+            >Live rules stay on Published v3 until this draft is published.</span
+          >
+        </p>
+      </div>
+    </div>
+    <section
+      id="guardrails-simulate"
+      class="dash-card"
+      data-tab-panel="simulate"
+      hidden
+    >
+      <div class="dash-card-heading">
+        <div>
+          <h4>Simulate</h4>
+          <p>Protect payment card numbers · Redact · Enforce</p>
+        </div>
+      </div>
+      <ol class="guardrails-steps">
+        {
+          authoringSteps.map((step) => (
+            <li aria-current={step === "Simulate" ? "step" : undefined}>
+              {step}
+            </li>
+          ))
+        }
+      </ol>
+      <ul class="guardrails-simulations">
+        {
+          simulations.map((row) => (
+            <li>
+              <div>
+                <strong>{row.example}</strong>
+                <small>{row.checkpoint}</small>
+                <p>{row.input}</p>
+              </div>
+              <div class="guardrails-sim-result">
+                <span class:list={["mock-pill", row.tone]}>{row.result}</span>
+                {row.output && <p>{row.output}</p>}
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+      <p>
+        <span class="mock-pill mock-pill--green"
+          >3 of 3 examples as expected</span
+        >
+      </p>
+      <p class="mock-note">
+        Monitor records a match without changing the text. Enforce blocks or
+        redacts it.
+      </p>
+      <p class="mock-note">
+        Simulation uses example data and does not change published rules.
+      </p>
+    </section>
+    <section
+      id="guardrails-versions"
+      class="dash-card"
+      data-tab-panel="versions"
+      hidden
+    >
+      <h4>Version history</h4>
+      <ul class="guardrails-versions">
+        {
+          versions.map((row) => (
+            <li>
+              <strong>{row.revision}</strong>
+              <span>{row.change}</span>
+              <span class:list={["mock-pill", row.tone]}>{row.badge}</span>
+              <small>{row.meta}</small>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mock-note">
+        To go back, create a draft from an earlier revision, preview it, and
+        publish again. Live rules do not change until you publish.
+      </p>
+    </section>
+  </div>
+</article>
