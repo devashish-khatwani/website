@@ -1074,7 +1074,7 @@ p.named-section-subhead {
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  filter: grayscale(1) contrast(1.05);
+  object-position: center 42%;
 }
 
 .company-status-card__copy {

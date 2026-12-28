@@ -9,6 +9,12 @@ const canonicalUrl = "https://www.glauxagent.com/company/";
 test("company page renders W-09 mission, maturity status, and contact path", async ({
   page,
 }) => {
+  const unsplashRequests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("images.unsplash.com")) {
+      unsplashRequests.push(request.url());
+    }
+  });
   await page.goto("/company/");
 
   await expect(page).toHaveTitle(/Company \| Glaux/u);
@@ -57,11 +63,26 @@ test("company page renders W-09 mission, maturity status, and contact path", asy
     "not currently offered through self-serve signup",
   );
   const companyPhoto = page.getByRole("img", {
-    name: "Team collaborating around a laptop",
+    name: "Two plush owls collaborating at a desk with a document and a laptop.",
   });
   await expect(companyPhoto).toBeVisible();
-  await expect(companyPhoto).toHaveAttribute("srcset", /w=640 640w/u);
-  await expect(companyPhoto).toHaveAttribute("sizes", /50vw/u);
+  await expect(companyPhoto).toHaveAttribute(
+    "src",
+    "/hero/owl-desk-collab.jpg",
+  );
+  await expect(companyPhoto).not.toHaveAttribute("srcset");
+  await expect(companyPhoto).not.toHaveAttribute("sizes");
+  expect(await page.content()).not.toContain("images.unsplash.com");
+  expect(unsplashRequests).toEqual([]);
+  await expect(page.getByLabel("Company status")).toContainText(
+    "Design-partner stage",
+  );
+  await expect(
+    page.getByRole("heading", { name: "Current stage", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Company status")).toContainText(
+    "Glaux is focused on design-partner and architecture-review conversations. It is not currently offered through self-serve signup or as a generally available product.",
+  );
   await expect(page.getByLabel("Company page actions")).toContainText(
     "Get a demo",
   );
