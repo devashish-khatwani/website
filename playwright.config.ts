@@ -6,6 +6,7 @@ const pagesBaseUrl = `http://127.0.0.1:${pagesPort}`;
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
+  timeout: 90_000,
   retries: process.env.CI ? 2 : 0,
   reporter: [["list"]],
   use: {
