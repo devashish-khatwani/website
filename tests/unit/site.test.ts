@@ -20,6 +20,7 @@ describe("site shell navigation contract", () => {
     ).toEqual([
       { label: "Glaux desktop app", href: "/#feature-desktop-app" },
       { label: "People and Access", href: "/#feature-people-access" },
+      { label: "Guardrails", href: "/#feature-guardrails" },
       { label: "AI Gateway", href: "/#feature-ai-gateway" },
       { label: "Skills", href: "/#feature-skills" },
       { label: "Connected Tools", href: "/#feature-connected-tools" },

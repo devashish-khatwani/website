@@ -53,6 +53,23 @@ test("product overview has no horizontal overflow at the requested widths", asyn
   }
 });
 
+test("product hash opens Guardrails while the hero preview stays on Connected Tools", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/product/#feature-guardrails");
+  await expect(page.locator('[data-pane="guardrails"]')).toBeVisible();
+  await expect(page.locator("#admin-view")).toHaveAttribute(
+    "aria-label",
+    "Guardrails, with example data",
+  );
+  const preview = page.locator("[data-mock-preview='admin']");
+  await expect(preview.locator('[aria-current="page"]')).toContainText(
+    "Connected Tools",
+  );
+  await expect(preview).toContainText("Guardrails");
+});
+
 test("retired product captures are no longer published", async ({
   request,
 }) => {

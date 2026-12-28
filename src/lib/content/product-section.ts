@@ -4,7 +4,6 @@ export const productSection = {
     tag: "Soon",
     items: [
       { name: "Knowledge Hub", teaser: "Company knowledge is next." },
-      { name: "Guardrails", teaser: "Policy checks on every run." },
       { name: "Model Studio", teaser: "A closer look at models, next." },
       { name: "Eval Engine", teaser: "Evaluation is on the horizon." },
     ],
@@ -19,6 +18,11 @@ export const productSection = {
       id: "people-access",
       name: "People and Access",
       summary: "See who has access and manage what they can use.",
+    },
+    {
+      id: "guardrails",
+      name: "Guardrails",
+      summary: "Block credentials and redact sensitive data during a run.",
     },
     {
       id: "ai-gateway",

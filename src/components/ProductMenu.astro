@@ -6,7 +6,10 @@ import Button from "./Button.astro";
 const { comingSoon } = productSection;
 const groups = [
   { name: "Work", ids: ["desktop-app", "skills", "cloud-agents"] },
-  { name: "Control", ids: ["people-access", "ai-gateway", "connected-tools"] },
+  {
+    name: "Control",
+    ids: ["people-access", "guardrails", "ai-gateway", "connected-tools"],
+  },
   { name: "Evidence", ids: ["control-tower", "observability", "audit"] },
 ];
 const icons: Record<string, string> = {
@@ -14,13 +17,18 @@ const icons: Record<string, string> = {
   skills: "skills",
   "cloud-agents": "cloud",
   "people-access": "people",
+  guardrails: "shield",
   "ai-gateway": "gateway",
   "connected-tools": "tools",
   "control-tower": "tower",
   observability: "observability",
   audit: "audit",
 };
-const futureIcons = ["knowledge", "shield", "model-studio", "eval-engine"];
+const futureIcons: Record<string, string> = {
+  "Knowledge Hub": "knowledge",
+  "Model Studio": "model-studio",
+  "Eval Engine": "eval-engine",
+};
 const entries = Object.fromEntries(
   productSection.panes.map((pane, index) => [
     pane.id,
@@ -76,10 +84,10 @@ entries["control-tower"] = {
     <p class="product-menu__label">{comingSoon.heading}</p>
     <ul>
       {
-        comingSoon.items.map((item, index) => (
+        comingSoon.items.map((item) => (
           <li class="product-menu__entry">
             <span class="product-menu__icon product-menu__icon--soon">
-              <ProductIcon name={futureIcons[index]} />
+              <ProductIcon name={futureIcons[item.name]} />
             </span>
             <span>
               <>

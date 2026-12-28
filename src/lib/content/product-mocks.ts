@@ -80,6 +80,15 @@ export const adminViews: MockView[] = [
     chips: ["Groups and roles"],
   },
   {
+    ...pane("guardrails"),
+    description:
+      "Set checks for each step of a run, simulate them, and publish.",
+    caption: "Check the work before it goes further.",
+    takeaway:
+      "Block credentials and redact sensitive data, and test each rule before you publish it.",
+    chips: ["Required credential check", "Organization rules"],
+  },
+  {
     ...pane("ai-gateway"),
     description: "Manage models, traffic, and spending for this workspace.",
     caption: "Choose the models for your workspace.",
