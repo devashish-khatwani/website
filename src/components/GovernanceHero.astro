@@ -1,22 +1,40 @@
 ---
 import ProductIcon from "./ProductIcon.astro";
+
+const heroScenes = [
+  "/hero/owl-access-badge.jpg",
+  "/hero/owl-desk-collab.jpg",
+  "/hero/owl-glass-sandbox.jpg",
+  "/hero/owl-approval-signoff.jpg",
+  "/hero/owl-chart-review.jpg",
+] as const;
 ---
 
 <div class="hero-scroll-track" data-governance-hero>
   <section class="hero" aria-labelledby="home-heading">
     <div class="hero-scene" aria-hidden="true">
-      <img
-        class="hero-image"
-        src="/hero/governance-blue.webp"
-        alt=""
-        width="2172"
-        height="724"
-        fetchpriority="high"
-      />
+      {
+        heroScenes.map((src, index) => (
+          <div class="hero-panel">
+            <img
+              class="hero-image"
+              src={src}
+              alt=""
+              width="1152"
+              height="864"
+              fetchpriority={index === 0 ? "high" : undefined}
+              loading="eager"
+            />
+          </div>
+        ))
+      }
     </div>
     <div class="hero-wash" aria-hidden="true"></div>
     <div class="hero-shield" aria-hidden="true">
-      <img src="/hero/shield.webp" alt="" width="1254" height="1254" />
+      <picture>
+        <source type="image/webp" srcset="/hero/owl-flying.webp" />
+        <img src="/hero/owl-flying.png" alt="" width="1254" height="1254" />
+      </picture>
     </div>
     <div class="hero-copy">
       <h1 id="home-heading">AI coworkers.<br /> Enterprise control.</h1>
@@ -65,6 +83,7 @@ import ProductIcon from "./ProductIcon.astro";
   const motionPreference = window.matchMedia(
     "(prefers-reduced-motion: reduce)",
   );
+  const mobileHero = window.matchMedia("(max-width: 760px)");
   const initialCaption = "Starting with\nthe right access.";
   const captions = [
     initialCaption,
@@ -73,28 +92,75 @@ import ProductIcon from "./ProductIcon.astro";
     "Pausing for\nrequired approval.",
     "Keeping decisions\nreviewable.",
   ];
+  const sceneAnchors = [0.1, 0.3, 0.5, 0.7, 0.9] as const;
   let frame = 0;
+  function panelTranslation(
+    panel: HTMLElement,
+    heroWidth: number,
+    sceneWidth: number,
+    focus: number,
+  ) {
+    const center = panel.offsetLeft + panel.offsetWidth / 2;
+    const raw = center - heroWidth * focus;
+    const maxPan = Math.max(sceneWidth - heroWidth, 0);
+    // Negative pan shifts the first scene into the unwashed right side.
+    // The hero background matches the wash, so a leading gap stays seamless.
+    return Math.min(raw, maxPan);
+  }
+  function scenePan(
+    panels: HTMLElement[],
+    progress: number,
+    heroWidth: number,
+    sceneWidth: number,
+    focus: number,
+  ) {
+    const translations = panels.map((panel) =>
+      panelTranslation(panel, heroWidth, sceneWidth, focus),
+    );
+    if (progress <= sceneAnchors[0]) return translations[0] ?? 0;
+    if (progress >= sceneAnchors[4])
+      return translations[translations.length - 1] ?? 0;
+    for (let index = 0; index < sceneAnchors.length - 1; index += 1) {
+      const startAnchor = sceneAnchors[index] ?? 0;
+      const endAnchor = sceneAnchors[index + 1] ?? 1;
+      if (progress >= startAnchor && progress <= endAnchor) {
+        const start = translations[index] ?? 0;
+        const end = translations[index + 1] ?? start;
+        const t = (progress - startAnchor) / (endAnchor - startAnchor);
+        return start + (end - start) * t;
+      }
+    }
+    return translations[0] ?? 0;
+  }
   function paintHero() {
     frame = 0;
     if (!track || !hero || !scene || !shield || !caption) return;
+    const panels = Array.from(
+      scene.querySelectorAll<HTMLElement>(".hero-panel"),
+    );
     const trackRect = track.getBoundingClientRect();
     const heroRect = hero.getBoundingClientRect();
-    const sceneWidth = Math.max(heroRect.height * 3.75, heroRect.width);
+    const mobile = mobileHero.matches;
+    for (const panel of panels) {
+      panel.style.width = mobile ? `${hero.clientWidth}px` : "";
+    }
+    const sceneWidth = panels.reduce(
+      (width, panel) => width + panel.offsetWidth,
+      0,
+    );
     scene.style.width = `${sceneWidth}px`;
-    const maxPan = Math.max(sceneWidth - heroRect.width, 0);
-    const start = Math.min(
-      Math.max(sceneWidth * 0.29 - heroRect.width * 0.78, 0),
-      maxPan,
-    );
-    const end = Math.min(
-      Math.max(sceneWidth * 0.95 - heroRect.width * 0.78, start),
-      maxPan,
-    );
     const travel = Math.max(track.offsetHeight - hero.offsetHeight, 1);
     const progress = motionPreference.matches
       ? 0
       : Math.min(Math.max((12 - trackRect.top) / travel, 0), 1);
-    scene.style.transform = `translate3d(${-(start + (end - start) * progress)}px, 0, 0)`;
+    const pan = scenePan(
+      panels,
+      progress,
+      heroRect.width,
+      sceneWidth,
+      mobile ? 0.5 : 0.72,
+    );
+    scene.style.transform = `translate3d(${-pan}px, 0, 0)`;
     const x = -heroRect.width * 0.18 * progress;
     const y = Math.sin(progress * Math.PI * 2) * heroRect.height * 0.08;
     shield.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${progress * 12}deg)`;
@@ -112,6 +178,7 @@ import ProductIcon from "./ProductIcon.astro";
     window.addEventListener("scroll", scheduleHero, { passive: true });
     window.addEventListener("resize", scheduleHero, { passive: true });
     motionPreference.addEventListener("change", scheduleHero);
+    mobileHero.addEventListener("change", scheduleHero);
     scheduleHero();
   }
 </script>
@@ -138,20 +205,30 @@ import ProductIcon from "./ProductIcon.astro";
     background: #bfdbf7;
   }
   .hero-scene {
+    display: flex;
     position: absolute;
     inset: 0 auto 0 0;
-    width: max(100%, 375svh);
+    width: max-content;
+    min-width: 100%;
     height: 100%;
     z-index: -3;
+    background: #bfdbf7;
     transform: translate3d(0, 0, 0);
     will-change: transform;
   }
+  .hero-panel {
+    position: relative;
+    flex: 0 0 auto;
+    height: 100%;
+    aspect-ratio: 4 / 3;
+  }
   .hero-image {
+    display: block;
     width: 100%;
     height: 100%;
     max-width: none;
     object-fit: cover;
-    object-position: center;
+    object-position: center bottom;
   }
   .hero-wash {
     position: absolute;
@@ -173,9 +250,14 @@ import ProductIcon from "./ProductIcon.astro";
     pointer-events: none;
     will-change: transform;
   }
+  .hero-shield picture,
   .hero-shield img {
+    display: block;
     width: 100%;
     height: auto;
+  }
+  .hero-shield img {
+    object-fit: contain;
     filter: drop-shadow(0 14px 28px rgb(83 66 129 / 9%));
   }
   .hero-copy {
@@ -331,6 +413,19 @@ import ProductIcon from "./ProductIcon.astro";
     .hero {
       border-radius: 18px;
       min-height: 720px;
+    }
+    .hero-panel {
+      width: calc(100vw - 24px);
+      aspect-ratio: auto;
+    }
+    .hero-image {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4 / 3;
+      object-fit: contain;
     }
     .hero-copy {
       padding: 140px 28px 0;

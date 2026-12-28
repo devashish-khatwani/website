@@ -35,6 +35,44 @@ test("home page presents the approved hero and privacy-safe demo continuation", 
   await expect(page.locator(".hero-lede")).toContainText(
     "Security controls what AI can know, do, and share.",
   );
+  await expect(page.locator(".hero-lede")).toHaveText(
+    "Employees move faster. Security controls what AI can know, do, and share.",
+  );
+  await expect(page.locator(".scene-caption")).toHaveText(
+    "Starting with\nthe right access.",
+  );
+  const heroScenes = page.locator(".hero-scene .hero-image");
+  await expect(heroScenes).toHaveCount(5);
+  await expect(heroScenes.nth(0)).toHaveAttribute(
+    "src",
+    "/hero/owl-access-badge.jpg",
+  );
+  await expect(heroScenes.nth(1)).toHaveAttribute(
+    "src",
+    "/hero/owl-desk-collab.jpg",
+  );
+  await expect(heroScenes.nth(2)).toHaveAttribute(
+    "src",
+    "/hero/owl-glass-sandbox.jpg",
+  );
+  await expect(heroScenes.nth(3)).toHaveAttribute(
+    "src",
+    "/hero/owl-approval-signoff.jpg",
+  );
+  await expect(heroScenes.nth(4)).toHaveAttribute(
+    "src",
+    "/hero/owl-chart-review.jpg",
+  );
+  const flyingOwl = page.locator(".hero-shield picture");
+  await expect(flyingOwl.locator('source[type="image/webp"]')).toHaveAttribute(
+    "srcset",
+    "/hero/owl-flying.webp",
+  );
+  await expect(flyingOwl.locator("img")).toHaveAttribute(
+    "src",
+    "/hero/owl-flying.png",
+  );
+  await expect(page.locator(".hero")).not.toContainText("governance-blue");
   for (const img of await page.locator(".hero img").all()) {
     await expect
       .poll(() =>
@@ -55,6 +93,52 @@ test("home page presents the approved hero and privacy-safe demo continuation", 
   await demo.getByRole("button", { name: "Get a demo" }).click();
   await expect(page).toHaveURL(/\/contact\/?\??$/u);
   expect(page.url()).not.toContain("website-test");
+});
+
+test("homepage hero keeps caption copy while owl scenes pan in order", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/");
+  const captions = [
+    "Starting with\nthe right access.",
+    "Using approved\nmodels and tools.",
+    "Working within\nworkspace boundaries.",
+    "Pausing for\nrequired approval.",
+    "Keeping decisions\nreviewable.",
+  ];
+  const hero = page.locator(".hero");
+  const travel = await page.evaluate(() => {
+    const track = document.querySelector(".hero-scroll-track");
+    const heroElement = document.querySelector(".hero");
+    if (
+      !(track instanceof HTMLElement) ||
+      !(heroElement instanceof HTMLElement)
+    ) {
+      throw new Error("Hero track is required");
+    }
+    return Math.max(track.offsetHeight - heroElement.offsetHeight, 1);
+  });
+  for (const [index, caption] of captions.entries()) {
+    const progress = index === 0 ? 0.05 : index * 0.2 + 0.1;
+    await page.evaluate(
+      ({ travel: scrollTravel, progress: scrollProgress }) => {
+        window.scrollTo({
+          top: Math.max(scrollTravel * scrollProgress - 12, 0),
+          behavior: "instant",
+        });
+      },
+      { travel, progress },
+    );
+    await expect(page.locator(".scene-caption")).toHaveText(caption);
+  }
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "AI coworkers. Enterprise control.",
+  );
+  await expect(hero.locator(".hero-lede")).toHaveText(
+    "Employees move faster. Security controls what AI can know, do, and share.",
+  );
+  await expect(page.getByRole("button", { name: "Get a demo" })).toBeVisible();
 });
 
 test("vertical scroll pans the panorama and retraces the shield wave", async ({
@@ -92,6 +176,9 @@ test("vertical scroll pans the panorama and retraces the shield wave", async ({
   );
   await expect.poll(async () => (await snapshot()).y).toBeLessThan(-30);
   expect((await snapshot()).x).toBeLessThan(first.x);
+  await expect(page.locator(".scene-caption")).toHaveText(
+    /Using approved\nmodels and tools\.|Working within\nworkspace boundaries\.|Pausing for\nrequired approval\./u,
+  );
   await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
   await expect
     .poll(async () => Math.abs((await snapshot()).y - first.y))
