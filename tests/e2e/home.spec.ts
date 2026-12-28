@@ -352,7 +352,27 @@ async function expectProductMenu(menu: Locator) {
     expect(iconMarkup).toContain(comingSoonIcons[item.name]);
     expect(iconMarkup).not.toContain(shieldPath);
   }
+  const work = menu.locator('section[aria-label="Work"]');
+  await expect(work.locator("strong")).toHaveText([
+    "Glaux desktop app",
+    "Skills",
+    "Connected Tools",
+    "Cloud Agents",
+  ]);
   const control = menu.locator('section[aria-label="Control"]');
+  await expect(control.locator("strong")).toHaveText([
+    "People and Access",
+    "Guardrails",
+    "AI Gateway",
+  ]);
+  const connectedTools = work.getByRole("link", {
+    name: "Connected Tools Bring company tools into the work with access your admin chooses.",
+    exact: true,
+  });
+  await expect(connectedTools).toHaveAttribute(
+    "href",
+    "/#feature-connected-tools",
+  );
   const guardrails = control.getByRole("link", {
     name: "Guardrails Block credentials and redact sensitive data during a run.",
     exact: true,
