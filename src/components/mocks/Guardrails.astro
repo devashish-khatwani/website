@@ -5,34 +5,53 @@ import MockIcon from "./MockIcon.astro";
 const view = adminViews.find((item) => item.id === "guardrails");
 if (!view) throw new Error("Missing Guardrails pane");
 
+const tabs = [
+  ["overview", "Overview", "desktop-app-traces"],
+  ["simulate", "Simulate", "audit"],
+  ["versions", "Version history", "desktop-app-automations"],
+] as const;
+
+const credentials = {
+  name: "Block credentials",
+  icon: "guardrails",
+  description: "Never send credentials, API keys, or passwords to a model.",
+  action: "Block",
+  required: true,
+};
+const paymentCards = {
+  name: "Protect payment card numbers",
+  icon: "desktop-app-artifacts",
+  description:
+    "Remove card numbers from messages while preserving the rest of the text.",
+  action: "Redact",
+  required: false,
+  source: "From library · Model call, Model reply",
+};
+
 const checkpoints = [
   {
     id: "model-call",
     name: "Model call",
     icon: "ai-gateway",
-    count: "2 guardrails",
-    selected: true,
+    rules: [credentials, paymentCards],
   },
   {
     id: "tool-call",
     name: "Tool call",
     icon: "connected-tools",
-    count: "0 guardrails",
-    selected: false,
+    rules: [],
   },
   {
     id: "tool-results",
     name: "Tool results",
     icon: "desktop-app-artifacts",
-    count: "0 guardrails",
-    selected: false,
+    rules: [],
   },
   {
     id: "model-reply",
     name: "Model reply",
     icon: "desktop-app-traces",
-    count: "1 guardrail",
-    selected: false,
+    rules: [paymentCards],
   },
 ] as const;
 
@@ -114,30 +133,19 @@ const versions = [
   </header>
   <div data-tabs="guardrails">
     <div class="dash-tabs" aria-label="Guardrails views">
-      <button
-        type="button"
-        data-tab="overview"
-        aria-pressed="true"
-        aria-controls="guardrails-overview"
-      >
-        Overview
-      </button>
-      <button
-        type="button"
-        data-tab="simulate"
-        aria-pressed="false"
-        aria-controls="guardrails-simulate"
-      >
-        Simulate
-      </button>
-      <button
-        type="button"
-        data-tab="versions"
-        aria-pressed="false"
-        aria-controls="guardrails-versions"
-      >
-        Version history
-      </button>
+      {
+        tabs.map(([id, label, icon]) => (
+          <button
+            type="button"
+            data-tab={id}
+            aria-pressed={id === "overview" ? "true" : "false"}
+            aria-controls={`guardrails-${id}`}
+          >
+            <MockIcon name={icon} />
+            {label}
+          </button>
+        ))
+      }
     </div>
     <div id="guardrails-overview" data-tab-panel="overview">
       <div class="mock-tool-access-note">
@@ -150,35 +158,39 @@ const versions = [
         </p>
       </div>
       <div data-tabs="guardrails-checkpoints">
-        <section class="dash-card">
-          <div class="dash-card-heading">
+        <section>
+          <div class="dash-toolbar">
             <div>
               <h4>Run map</h4>
               <p>Choose a checkpoint to see its published guardrails.</p>
             </div>
-            <span class="mock-muted">2 published guardrails</span>
+            <span class="mock-pill">2 published guardrails</span>
           </div>
-          <ol class="guardrails-checkpoints">
+          <ol class="dash-kpis guardrails-checkpoints">
             {
-              checkpoints.map((checkpoint) => (
+              checkpoints.map(({ id, name, icon, rules }, index) => (
                 <li>
                   <button
                     type="button"
-                    data-tab={checkpoint.id}
-                    aria-pressed={checkpoint.selected ? "true" : "false"}
-                    aria-controls={`guardrails-checkpoint-${checkpoint.id}`}
+                    class="mock-card dash-kpi"
+                    data-tab={id}
+                    aria-pressed={index === 0 ? "true" : "false"}
+                    aria-controls={`guardrails-checkpoint-${id}`}
                   >
-                    <span class="mock-icon-tile">
-                      <MockIcon name={checkpoint.icon} />
+                    <span class="dash-card-heading">
+                      {name}
+                      <MockIcon name={icon} />
                     </span>
-                    <strong>{checkpoint.name}</strong>
-                    <small>{checkpoint.count}</small>
+                    <strong>{rules.length}</strong>
+                    <small class="mock-muted">
+                      {rules.length === 1 ? "guardrail" : "guardrails"}
+                    </small>
                   </button>
                 </li>
               ))
             }
           </ol>
-          <div class="guardrails-across">
+          <div class="dash-active-filters">
             <span>Across the run</span>
             {
               acrossTheRun.map((label) => (
@@ -187,124 +199,78 @@ const versions = [
             }
           </div>
         </section>
-        <div class="guardrails-grid">
-          <div class="guardrails-checkpoint-panels">
-            <section
-              id="guardrails-checkpoint-model-call"
-              class="dash-card"
-              data-tab-panel="model-call"
-            >
-              <div class="dash-card-heading">
-                <div>
-                  <h4>Published guardrails</h4>
-                  <p>Published v3 · Model call</p>
+        <div class="mock-card-grid guardrails-grid">
+          {
+            checkpoints.map(({ id, name, rules }, index) => (
+              <section
+                id={`guardrails-checkpoint-${id}`}
+                class="dash-card"
+                data-tab-panel={id}
+                hidden={index !== 0}
+              >
+                <div class="dash-card-heading">
+                  <div>
+                    <h4>Published guardrails</h4>
+                    <p>Published v3 · {name}</p>
+                  </div>
                 </div>
-              </div>
-              <ul class="guardrails-rules">
-                <li>
-                  <span class="mock-icon-tile">
-                    <MockIcon name="guardrails" />
-                  </span>
-                  <div>
-                    <strong>Block credentials</strong>
-                    <p>
-                      Never send credentials, API keys, or passwords to a model.
-                    </p>
-                  </div>
-                  <div class="guardrails-badges">
-                    <span class="mock-pill">
-                      <MockIcon name="lock" />
-                      Required
-                    </span>
-                    <span class="mock-pill mock-pill--red">Block</span>
-                    <span class="mock-pill mock-pill--green">Enforce</span>
-                  </div>
-                </li>
-                <li>
-                  <span class="mock-icon-tile">
-                    <MockIcon name="desktop-app-artifacts" />
-                  </span>
-                  <div>
-                    <strong>Protect payment card numbers</strong>
-                    <p>
-                      Remove card numbers from messages while preserving the
-                      rest of the text.
-                    </p>
-                    <p>From library · Model call, Model reply</p>
-                  </div>
-                  <div class="guardrails-badges">
-                    <span class="mock-pill">Redact</span>
-                    <span class="mock-pill mock-pill--green">Enforce</span>
-                  </div>
-                </li>
-              </ul>
-            </section>
-            <section
-              id="guardrails-checkpoint-tool-call"
-              class="dash-card"
-              data-tab-panel="tool-call"
-              hidden
-            >
-              <p>No published guardrails at Tool call in this example.</p>
-            </section>
-            <section
-              id="guardrails-checkpoint-tool-results"
-              class="dash-card"
-              data-tab-panel="tool-results"
-              hidden
-            >
-              <p>No published guardrails at Tool results in this example.</p>
-            </section>
-            <section
-              id="guardrails-checkpoint-model-reply"
-              class="dash-card"
-              data-tab-panel="model-reply"
-              hidden
-            >
-              <div class="dash-card-heading">
-                <div>
-                  <h4>Published guardrails</h4>
-                  <p>Published v3 · Model reply</p>
-                </div>
-              </div>
-              <ul class="guardrails-rules">
-                <li>
-                  <span class="mock-icon-tile">
-                    <MockIcon name="desktop-app-artifacts" />
-                  </span>
-                  <div>
-                    <strong>Protect payment card numbers</strong>
-                    <p>
-                      Remove card numbers from messages while preserving the
-                      rest of the text.
-                    </p>
-                    <p>From library · Model call, Model reply</p>
-                  </div>
-                  <div class="guardrails-badges">
-                    <span class="mock-pill">Redact</span>
-                    <span class="mock-pill mock-pill--green">Enforce</span>
-                  </div>
-                </li>
-              </ul>
-            </section>
-          </div>
+                {rules.length ? (
+                  <ul class="guardrails-rules">
+                    {rules.map((rule) => (
+                      <li>
+                        <span class="mock-icon-tile">
+                          <MockIcon name={rule.icon} />
+                        </span>
+                        <div>
+                          <strong>{rule.name}</strong>
+                          <p class="mock-muted">{rule.description}</p>
+                          {"source" in rule && <p>{rule.source}</p>}
+                          <div class="guardrails-badges">
+                            {rule.required && (
+                              <span class="mock-pill">
+                                <MockIcon name="lock" />
+                                Required
+                              </span>
+                            )}
+                            <span
+                              class:list={[
+                                "mock-pill",
+                                rule.action === "Block" && "mock-pill--red",
+                              ]}
+                            >
+                              {rule.action}
+                            </span>
+                            <span class="mock-pill mock-pill--green">
+                              Enforce
+                            </span>
+                          </div>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p class="mock-note">
+                    No published guardrails at {name} in this example.
+                  </p>
+                )}
+              </section>
+            ))
+          }
           <section class="dash-card guardrails-preview">
-            <div class="dash-card-heading">
+            <div class="mock-connection-heading">
               <h4>Rule preview</h4>
               <span class="mock-pill">Redact and continue</span>
             </div>
             <p>Protect payment card numbers · Model call</p>
-            <div class="guardrails-sample">
+            <div class="dash-turn-message">
               <span>Before</span>
               <p>Refund the card 4242 4242 4242 4242.</p>
             </div>
-            <div class="guardrails-sample">
+            <div class="dash-turn-message dash-turn-answer">
               <span>After</span>
-              <p>
-                Refund the card <mark>[REDACTED]</mark>.
-              </p>
+              <p>Refund the card <mark>[REDACTED]</mark>.</p>
             </div>
-            <div class="guardrails-credential">
+            <div class="mock-connection-heading guardrails-credential">
               <div>
                 <strong>Credential check</strong>
                 <p>Example request containing an API key</p>
@@ -325,80 +291,96 @@ const versions = [
         </p>
       </div>
     </div>
-    <section
-      id="guardrails-simulate"
-      class="dash-card"
-      data-tab-panel="simulate"
-      hidden
-    >
-      <div class="dash-card-heading">
+    <section id="guardrails-simulate" data-tab-panel="simulate" hidden>
+      <div class="dash-toolbar">
         <div>
           <h4>Simulate</h4>
           <p>Protect payment card numbers · Redact · Enforce</p>
         </div>
-      </div>
-      <ol class="guardrails-steps">
-        {
-          authoringSteps.map((step) => (
-            <li aria-current={step === "Simulate" ? "step" : undefined}>
-              {step}
-            </li>
-          ))
-        }
-      </ol>
-      <ul class="guardrails-simulations">
-        {
-          simulations.map((row) => (
-            <li>
-              <div>
-                <strong>{row.example}</strong>
-                <small>{row.checkpoint}</small>
-                <p>{row.input}</p>
-              </div>
-              <div class="guardrails-sim-result">
-                <span class:list={["mock-pill", row.tone]}>{row.result}</span>
-                {row.output && <p>{row.output}</p>}
-              </div>
-            </li>
-          ))
-        }
-      </ul>
-      <p>
         <span class="mock-pill mock-pill--green"
           >3 of 3 examples as expected</span
         >
-      </p>
-      <p class="mock-note">
-        Monitor records a match without changing the text. Enforce blocks or
-        redacts it.
-      </p>
+      </div>
+      <div class="dash-card">
+        <ol class="guardrails-steps mock-muted">
+          {
+            authoringSteps.map((step) => (
+              <li aria-current={step === "Simulate" ? "step" : undefined}>
+                {step}
+              </li>
+            ))
+          }
+        </ol>
+        <table class="mock-table guardrails-simulations">
+          <thead>
+            <tr><th>Example</th><th>Input</th><th>Result</th></tr>
+          </thead>
+          <tbody>
+            {
+              simulations.map((row) => (
+                <tr>
+                  <th scope="row">
+                    {row.example}
+                    <small class="mock-muted">{row.checkpoint}</small>
+                  </th>
+                  <td>{row.input}</td>
+                  <td>
+                    <span class:list={["mock-pill", row.tone]}>
+                      {row.result}
+                    </span>
+                    {row.output && <p>{row.output}</p>}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="dash-notice">
+        <MockIcon name="guardrails" />
+        Monitor records a match without changing the text. Enforce blocks or redacts
+        it.
+      </div>
       <p class="mock-note">
         Simulation uses example data and does not change published rules.
       </p>
     </section>
-    <section
-      id="guardrails-versions"
-      class="dash-card"
-      data-tab-panel="versions"
-      hidden
-    >
-      <h4>Version history</h4>
-      <ul class="guardrails-versions">
-        {
-          versions.map((row) => (
-            <li>
-              <strong>{row.revision}</strong>
-              <span>{row.change}</span>
-              <span class:list={["mock-pill", row.tone]}>{row.badge}</span>
-              <small>{row.meta}</small>
-            </li>
-          ))
-        }
-      </ul>
-      <p class="mock-note">
-        To go back, create a draft from an earlier revision, preview it, and
-        publish again. Live rules do not change until you publish.
-      </p>
+    <section id="guardrails-versions" data-tab-panel="versions" hidden>
+      <div class="dash-toolbar">
+        <h4>Version history</h4>
+      </div>
+      <div class="dash-card">
+        <table class="mock-table guardrails-versions">
+          <thead>
+            <tr
+              ><th>Revision</th><th>Change</th><th>Status</th><th
+                >Published by</th
+              ></tr
+            >
+          </thead>
+          <tbody>
+            {
+              versions.map((row) => (
+                <tr>
+                  <th scope="row">{row.revision}</th>
+                  <td>{row.change}</td>
+                  <td>
+                    <span class:list={["mock-pill", row.tone]}>
+                      {row.badge}
+                    </span>
+                  </td>
+                  <td class="mock-muted">{row.meta}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="dash-notice">
+        <MockIcon name="desktop-app-automations" />
+        To go back, create a draft from an earlier revision, preview it, and publish
+        again. Live rules do not change until you publish.
+      </div>
     </section>
   </div>
 </article>
