@@ -14,10 +14,8 @@ const CODENAME_SELECTORS = [
   `JSXAttribute[name.name=${LABEL}] > JSXExpressionContainer > Literal[value=${CODENAME}]`,
   `JSXAttribute[name.name=${LABEL}] > JSXExpressionContainer > TemplateLiteral > TemplateElement[value.raw=${CODENAME}]`,
   `JSXAttribute[name.name=${LABEL}] > JSXExpressionContainer > ConditionalExpression > Literal[value=${CODENAME}]`,
-  `JSXElement > JSXExpressionContainer > Literal[value=${CODENAME}]`,
-  `JSXElement > JSXExpressionContainer > TemplateLiteral > TemplateElement[value.raw=${CODENAME}]`,
-  `JSXElement > JSXExpressionContainer > ConditionalExpression > Literal[value=${CODENAME}]`,
-  `JSXElement > JSXExpressionContainer > LogicalExpression > Literal.right[value=${CODENAME}]`,
+  `Literal[value=${CODENAME}]:not(JSXAttribute Literal):not(ImportDeclaration > Literal)`,
+  `TemplateElement[value.raw=${CODENAME}]:not(JSXAttribute TemplateElement)`,
 ].map((selector) => ({ selector, message: CODENAME_MESSAGE }));
 
 export default [

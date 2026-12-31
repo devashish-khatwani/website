@@ -64,3 +64,34 @@ test("Astro lint checks text and labels, leaving code and tests alone", async ()
     assert.deepEqual(await lint(source), ["no-restricted-syntax"]);
   }
 });
+
+test("lint checks display strings in Astro frontmatter and src/lib", async () => {
+  const eslint = new ESLint();
+  async function lint(source, filePath = "src/lib/Fixture.ts") {
+    const [result] = await eslint.lintText(source, { filePath });
+    return result.messages.map((m) => m.ruleId);
+  }
+  assert.deepEqual(
+    await lint(
+      `---
+const d = [{ action: "Download Hermes" }];
+---
+<a aria-label={d[0].action}>x</a>`,
+      "src/pages/Fixture.astro",
+    ),
+    ["no-restricted-syntax"],
+  );
+  for (const source of [
+    'export const nav = [{ label: "Hermes", href: "/" }];',
+    'export const features = ["Laminar desktop app"];',
+    "export const t = `open workos`;",
+  ]) {
+    assert.deepEqual(await lint(source), ["no-restricted-syntax"]);
+  }
+  assert.deepEqual(
+    await lint(
+      'import x from "./hermes.ts"; export const ok = [x, "Control Tower", "AI Gateway"];',
+    ),
+    [],
+  );
+});
