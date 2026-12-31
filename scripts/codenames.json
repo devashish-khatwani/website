@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "exceptions": [
+    {
+      "category": "checker",
+      "reason": "The ratchet, its tests and its data define and exercise the prohibited vocabulary.",
+      "paths": [
+        "scripts/check-codenames.mjs",
+        "scripts/check-codenames.test.mjs",
+        "scripts/codenames.json",
+        "scripts/codenames-baseline.json"
+      ]
+    },
+    {
+      "category": "checker",
+      "reason": "The content checker and its negative tests name prohibited terms.",
+      "paths": [
+        "scripts/check-ui-codenames.mjs",
+        "scripts/check-ui-codenames.test.mjs"
+      ]
+    }
+  ]
+}
