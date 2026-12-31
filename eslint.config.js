@@ -37,7 +37,7 @@ export default [
     rules: { "no-restricted-syntax": ["error", ...CODENAME_SELECTORS] },
   },
   {
-    files: ["tests/**/*.ts"],
+    files: ["tests/**/*.{ts,tsx,js,mjs,cjs}"],
     ignores: ["tests/e2e/support/evidence.ts"],
     rules: {
       "no-restricted-syntax": [

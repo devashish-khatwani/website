@@ -17,4 +17,10 @@ test("only the evidence helper may take screenshots", async () => {
       assert.match(result.messages[0].message, /Call captureEvidence\(\)/);
     } else assert.deepEqual(result.messages, []);
   }
+  const [result] = await eslint.lintText(
+    "async function capture(page) { await page.screenshot(); } export { capture };",
+    { filePath: "tests/e2e/example.spec.js" },
+  );
+  assert.equal(result.messages.length, 1);
+  assert.match(result.messages[0].message, /Call captureEvidence\(\)/);
 });
