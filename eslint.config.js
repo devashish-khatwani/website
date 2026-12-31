@@ -38,4 +38,19 @@ export default [
     ignores: ["src/**/*.{test,spec}.*", "src/**/{tests,__tests__}/**"],
     rules: { "no-restricted-syntax": ["error", ...CODENAME_SELECTORS] },
   },
+  {
+    files: ["tests/**/*.ts"],
+    ignores: ["tests/e2e/support/evidence.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            'CallExpression[callee.property.name="screenshot"], CallExpression[callee.property.value="screenshot"]',
+          message:
+            "Call captureEvidence() from tests/e2e/support/evidence.ts instead of .screenshot(); it checks Light theme and records the run, test and commit.",
+        },
+      ],
+    },
+  },
 ];

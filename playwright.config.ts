@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+process.env.GLAUX_EVIDENCE_RUN ??= Date.now().toString(36);
+
 const pagesPort = process.env.GLAUX_PAGES_PORT ?? "8788";
 const pagesBaseUrl = `http://127.0.0.1:${pagesPort}`;
 
@@ -10,6 +12,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: [["list"]],
   use: {
+    colorScheme: "light",
     baseURL: pagesBaseUrl,
     launchOptions: {
       args: ["--host-resolver-rules=MAP www.glauxagent.com 127.0.0.1"],
