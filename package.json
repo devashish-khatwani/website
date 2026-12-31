@@ -15,7 +15,7 @@
     "preview:pages": "wrangler pages dev \"$PWD/dist\" --cwd /tmp --ip 127.0.0.1 --port ${GLAUX_PAGES_PORT:-8788} --inspector-port ${GLAUX_PAGES_INSPECTOR_PORT:-9230} --compatibility-date 2026-07-26",
     "validate:content": "ASTRO_TELEMETRY_DISABLED=1 astro sync && node --experimental-strip-types scripts/validate-content.ts",
     "typecheck": "ASTRO_TELEMETRY_DISABLED=1 astro check",
-    "lint": "eslint .",
+    "lint": "eslint . && node scripts/check-ui-codenames.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run && node --test scripts/*.test.mjs",
