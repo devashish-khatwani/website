@@ -137,6 +137,33 @@ test("clean tree passes and every spelling is reported across surfaces without s
   assert.match(output, /new.*allowed 0, found 19/);
 });
 
+test("running from apps/desktop scans files outside that directory", (t) => {
+  const { cwd, init, put } = repo(t);
+  put("apps/desktop/index.js", "");
+  init();
+  put("docs/example.md", "Hermes");
+  const result = spawnSync(process.execPath, ["../../" + checker, ...base], {
+    cwd: join(cwd, "apps/desktop"),
+    encoding: "utf8",
+    env,
+  });
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /docs\/example\.md:1 Hermes/);
+});
+
+test("legal basenames exempt notices but still scan similarly named code", (t) => {
+  const { init, put, check } = repo(t);
+  init();
+  put("NOTICE.txt", "Hermes");
+  put("LICENSE-MIT.md", "Hermes");
+  check(0);
+  put("NOTICE_banner.tsx", "Hermes");
+  put("LICENSE_check.py", "WorkOS");
+  const output = check(1);
+  assert.match(output, /NOTICE_banner\.tsx:1 Hermes/);
+  assert.match(output, /LICENSE_check\.py:1 WorkOS/);
+});
+
 test("legacy directories admit new neutral files only", (t) => {
   const { init, put, check } = repo(t);
   put("hermes/old", "");

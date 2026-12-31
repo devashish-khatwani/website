@@ -117,7 +117,9 @@ function rules(data) {
       return (
         exact.has(file) ||
         locks.has(name) ||
-        /^(LICENSE|LICENCE|NOTICE|COPYING|THIRD_PARTY_NOTICES)/.test(name) ||
+        /^(LICEN[CS]E|NOTICE|COPYING|THIRD[-_]PARTY[-_]NOTICES)(-[A-Za-z0-9.]+)?(\.(md|txt|rst))?$/.test(
+          name,
+        ) ||
         dirs.some((dir) => file.startsWith(dir)) ||
         (dirname(file) === "control-tower/migrations/versions" &&
           Number(name.match(/^\d+/)?.[0]) <= through)
@@ -404,6 +406,7 @@ function submodules(links, base) {
 }
 
 function main() {
+  process.chdir(git("rev-parse", "--show-toplevel").replace(/\n$/, ""));
   const { values: options } = parseArgs({
     options: {
       "write-baseline": { type: "boolean" },
