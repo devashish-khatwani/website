@@ -117,7 +117,7 @@ function rules(data) {
       return (
         exact.has(file) ||
         locks.has(name) ||
-        /^(LICEN[CS]E|NOTICE|COPYING|THIRD[-_]PARTY[-_]NOTICES)(-[A-Za-z0-9.]+)?(\.(md|txt|rst))?$/.test(
+        /^(LICEN[CS]E|NOTICE|COPYING|THIRD[-_]PARTY[-_]NOTICES)(\.(md|txt|rst))?$/.test(
           name,
         ) ||
         dirs.some((dir) => file.startsWith(dir)) ||

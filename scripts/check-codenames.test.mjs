@@ -155,11 +155,15 @@ test("legal basenames exempt notices but still scan similarly named code", (t) =
   const { init, put, check } = repo(t);
   init();
   put("NOTICE.txt", "Hermes");
-  put("LICENSE-MIT.md", "Hermes");
+  put("LICENSE.md", "Hermes");
   check(0);
+  put("NOTICE-hermes", "Hermes");
+  put("NOTICE-hermes.md", "Hermes");
   put("NOTICE_banner.tsx", "Hermes");
   put("LICENSE_check.py", "WorkOS");
   const output = check(1);
+  assert.match(output, /NOTICE-hermes: new codename path/);
+  assert.match(output, /NOTICE-hermes\.md:1 Hermes/);
   assert.match(output, /NOTICE_banner\.tsx:1 Hermes/);
   assert.match(output, /LICENSE_check\.py:1 WorkOS/);
 });
@@ -239,7 +243,7 @@ test("exceptions respect literal, path and migration boundaries", (t) => {
   );
   for (const path of [
     "lib/vendor/a",
-    "NOTICE-hermes",
+    "NOTICE",
     "package-lock.json",
     dir + "/0023_lmnr.sql",
   ])
